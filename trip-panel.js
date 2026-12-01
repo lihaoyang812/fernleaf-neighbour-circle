@@ -1,4 +1,9 @@
 function renderTripPanel(container, requests, start, onLocationChange, onRequest) {
+  const errandPhotos = {
+    groceries: 'volunteer-groceries.webp',
+    chair: 'volunteer-courtyard.webp',
+    books: 'volunteer-books.webp'
+  };
   const options = Object.entries(tripPlaces).map(([id, place]) =>
     '<option value="' + escapeHtml(id) + '"' + (id === start ? ' selected' : '') + '>' + escapeHtml(place.label) + '</option>'
   ).join('');
@@ -19,8 +24,13 @@ function renderTripPanel(container, requests, start, onLocationChange, onRequest
     else summary.textContent = shown.length + (shown.length === 1 ? ' open errand' : ' open errands') + ' within 300 m.';
     list.innerHTML = shown.map((entry, index) => {
       const title = escapeHtml(entry.request.title);
-      return '<li class="trip-errand"><div><h2>' + title + '</h2><p>' + escapeHtml(tripPlaces[entry.place].label) +
-        ' · <strong>' + Math.round(entry.metres).toLocaleString('en-SG') + ' m away</strong></p></div>' +
+      const key = entry.request.key;
+      const photo = Object.hasOwn(errandPhotos, key) ? errandPhotos[key] : '';
+      const thumbnail = photo ? '<img src="' + photo + '" alt="" width="96" height="80">' :
+        errandPlaceIcon(errandPlaces[entry.place]?.icon || 'block');
+      return '<li class="trip-errand trip-' + (photo ? key : 'resident') + '"><span class="trip-thumb" aria-hidden="true">' + thumbnail + '</span>' +
+        '<div class="trip-detail"><h2>' + title + '</h2><p><span>' + escapeHtml(tripPlaces[entry.place].label) + '</span> ' +
+        '<strong class="trip-distance">' + Math.round(entry.metres).toLocaleString('en-SG') + ' m away</strong></p></div>' +
         '<button type="button" class="alt" data-trip-choice="' + index + '" aria-label="View errand: ' + title + '">View errand</button></li>';
     }).join('');
   }
