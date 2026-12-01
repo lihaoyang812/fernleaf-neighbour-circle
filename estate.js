@@ -275,9 +275,10 @@ function home() {
         </div>
       </details>
       <details class="explore-card">
-        <summary><img class="explore-thumb" src="market-interior.webp" width="90" height="90" alt="" loading="lazy"><span class="explore-label">What if the milk is sold out?</span><span class="explore-toggle" aria-hidden="true"></span></summary>
+        <summary><img class="explore-thumb" src="market-interior.webp" width="90" height="90" alt="" loading="lazy"><span class="explore-label">How do we stay in touch?</span><span class="explore-toggle" aria-hidden="true"></span></summary>
         <div class="explore-body">
-          <p>Open the chat on the grocery task and ask the resident, “The regular milk is sold out. Would you like oat milk, or should I skip it?” Wait for their reply before buying a replacement.</p>
+          <p>If plans change during an errand, the task chat gives the resident and volunteer a place to agree on what to do next. You can try the chat in the grocery demo with a simulated reply from the resident.</p>
+          <p>Once you’ve agreed, carry on with the errand. After the resident confirms the handover, the volunteer can return to the map and pick another task.</p>
         </div>
       </details>
       <details class="explore-card">
