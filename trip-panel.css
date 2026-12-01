@@ -1,58 +1,23 @@
-.trip-controls {
-  display: grid;
-  gap: 16px;
-  padding: clamp(16px,3vw,28px);
-  border: 1px solid var(--estate-edge);
-  border-radius: 18px;
-  background: var(--estate-paper);
-}
-.trip-endpoints { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
-.trip-controls label { display: block; min-width: 0; color: var(--ink); font-weight: 650; }
-.trip-controls :is(select,input[type="text"]) {
-  display: block;
+.trip-location { display: grid; gap: 6px; max-width: 26rem; }
+.trip-location label { color: var(--ink); font-weight: 650; }
+.trip-location select {
+  min-width: 0;
   width: 100%;
   min-height: 44px;
-  margin-top: 5px;
-  padding: 8px 10px;
-  border: 1px solid #92a598;
+  padding: 8px 12px;
+  border: 1px solid #829a88;
   border-radius: 9px;
-  background: white;
   color: var(--ink);
+  background: white;
   font: inherit;
-  font-weight: 400;
 }
-.trip-controls :is(input,select):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.trip-optional { color: var(--muted); font-weight: 400; }
-.trip-submit-row { display: flex; gap: 12px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.trip-submit-row label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; }
-.trip-submit-row input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
-.trip-update { margin: 8px 0; font-size: .9rem; color: var(--green); }
-.trip-update:empty { margin: 0; }
-.trip-usual { margin: 18px 0 24px; padding: 16px 20px; border-left: 4px solid #48765e; border-radius: 4px 14px 14px 4px; background: #e2eee5; }
-.trip-usual h2 { font-size: 1.18rem; color: var(--estate-forest); }
-.trip-usual p { margin-top: 5px; color: #3f5949; }
-.trip-stops { display: flex; flex-wrap: wrap; gap: 3px 6px; list-style: none; margin: 8px 0; padding: 0; line-height: 1.4; }
-.trip-stops li { max-width: 100%; }
-.trip-stops li span { padding-right: 3px; color: var(--green); }
-.trip-comparison { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); align-items: start; gap: clamp(16px,3vw,30px); }
-.trip-comparison h2 { margin-bottom: 12px; color: var(--estate-forest); }
-.trip-errands { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.trip-errand,.trip-nearby,.trip-empty { padding: clamp(14px,2vw,21px); border: 1px solid var(--estate-edge); border-radius: 14px; background: var(--estate-paper); }
-.trip-errand-heading,.trip-errand-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
-.trip-errand-heading h3 { min-width: 0; margin: 0; font-size: 1.14rem; overflow-wrap: anywhere; }
-.trip-extra { padding: 4px 10px; border-radius: 14px; color: #20523d; background: #e4eee2; font-size: .87rem; }
-.trip-errand p { margin: 8px 0; color: var(--muted); }
-.trip-errand .trip-caveat { font-size: .9rem; }
-.trip-errand .trip-stops { margin: 12px 0; font-size: .95rem; }
-.trip-errand-action small { color: var(--muted); }
-.trip-errand-action .alt { min-height: 44px; padding: 8px 12px; }
-.trip-nearby table { width: 100%; border-collapse: collapse; font-size: .94rem; }
-.trip-nearby caption { margin: 0 0 10px; color: var(--muted); text-align: left; }
-.trip-nearby :is(th,td) { padding: 9px 4px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
-.trip-nearby thead th { font-size: .8rem; color: var(--muted); }
-.trip-nearby td { font-variant-numeric: tabular-nums; }
-.trip-nearby td small { display: block; margin-top: 2px; }
-.trip-estimate { margin-top: 15px; color: var(--muted); font-size: .9rem; }
-@media (max-width: 760px) {
-  .trip-endpoints,.trip-comparison { grid-template-columns: 1fr; }
-}
+.trip-location select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.trip-summary { margin: 18px 0 9px; font-weight: 600; }
+.trip-errands { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.trip-errand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 16px; border: 1px solid var(--estate-edge); border-radius: 12px; background: var(--estate-paper); }
+.trip-errand div { min-width: 0; flex: 1 1 12rem; }
+.trip-errand h2 { margin: 0 0 4px; font-size: 1.12rem; color: var(--estate-forest); overflow-wrap: anywhere; }
+.trip-errand p,.trip-estimate { color: var(--muted); font-size: .9rem; }
+.trip-errand strong { color: var(--green); white-space: nowrap; }
+.trip-errand .alt { min-height: 44px; padding: 8px 13px; }
+.trip-estimate { margin-top: 14px; }

@@ -64,7 +64,7 @@ let tasks = loadTasks();
 let chosenRole = profile?.role || 'volunteer';
 let scope = 'street';
 let taskTimeLimit = 0;
-let tripPrefs = null;
+let nearbyLocation = 'market-gate';
 let pendingTripTask = null;
 let viewingTripTask = false;
 let stage = profile ? (profile.role === 'volunteer' ? 'map' : 'request') : 'home';
@@ -90,7 +90,7 @@ function showFreshDemo(id) {
   resetId=id;
   if(resetDialog.open)resetDialog.close();
   profile=null;task=null;block='A';scope='street';taskTimeLimit=0;chosenRole='volunteer';
-  tripPrefs=null;pendingTripTask=null;viewingTripTask=false;
+  nearbyLocation='market-gate';pendingTripTask=null;viewingTripTask=false;
   tasks=loadTasks();
   nextStage(stage==='purpose'?'purpose':'home');
 }
@@ -122,7 +122,7 @@ function startSession(p) {
     selectTripRequest(key);
     return;
   }
-  pendingTripTask=null;tripPrefs=null;viewingTripTask=false;
+  pendingTripTask=null;nearbyLocation='market-gate';viewingTripTask=false;
   enterRole(p.role);
 }
 const address = b => streets[b]+' · Block '+b;
@@ -277,8 +277,8 @@ function home() {
     <figure class="role-art"><img src="volunteer-groceries.webp" alt="Two neighbours handing over a bag of groceries downstairs"></figure>
   </section>
   <section class="trip-invite" aria-labelledby="trip-invite-title">
-    <div><h2 id="trip-invite-title">Already heading home?</h2><p>See which neighbour you could help along the way, and how much walking it would add.</p></div>
-    <a class="cta" id="trip-preview" href="?version=final&amp;view=trip">Plan my route home</a>
+    <div><h2 id="trip-invite-title">Who needs a hand nearby?</h2><p>Choose where you are to see the closest requests for help.</p></div>
+    <a class="cta" id="trip-preview" href="?version=final&amp;view=trip">Find nearby requests</a>
   </section>
   <section class="home-explore" aria-labelledby="explore-title">
     <h2 id="explore-title">Around the neighbourhood</h2>
@@ -337,7 +337,7 @@ function login() {
 }
 function registration() {
   const roleOption = (id,label) => '<option value="'+id+'"'+(chosenRole===id?' selected':'')+'>'+label+'</option>';
-  const blocks = Object.keys(homes).map(b=>'<option value="'+b+'"'+(pendingTripTask && tripPrefs?.home===b.toLowerCase()?' selected':'')+'>'+address(b)+'</option>').join('');
+  const blocks = Object.keys(homes).map(b=>'<option value="'+b+'"'+(pendingTripTask && entryParams.get('demo')==='milk' && b==='K'?' selected':'')+'>'+address(b)+'</option>').join('');
   page('Create an account','Choose a volunteer or resident account and a home in the fictional Fernleaf Court estate.',
     '<form id="register-form" class="request-form card column" autocomplete="off">'+
     '<label class="field">Display name<input name="name" required maxlength="36" placeholder="e.g. Jamie"></label>'+
@@ -368,25 +368,24 @@ function fitsTimeLimit(r) {
   return open(r) && (!taskTimeLimit || r.total<=taskTimeLimit);
 }
 function tripView(notice='') {
-  tripPrefs ??= {start:'market-gate',stop:'market',home:entryParams.get('demo')==='milk'?'k':profile?.block.toLowerCase()||'k',preferStop:true,shopping:'Milk'};
-  const available=profile ? tasks.filter(r=>fitsTimeLimit(r) && !mine(r)) : tasks.filter(r=>seeds.some(seed=>seed.key===r.key));
+  const available=profile ? tasks.filter(r=>!mine(r)) : tasks.filter(r=>seeds.some(seed=>seed.key===r.key));
   const grocery=tasks.find(r=>r.key==='groceries');
   const milkDemo=entryParams.get('demo')==='milk' && grocery && grocery.phase!=='open';
   const replayInfo=milkDemo ? '<p class="note">'+(grocery.phase==='done'?
     'This device has already completed Aisha’s grocery errand. To replay the sample, use Reset demo.':
     'Aisha’s grocery errand is already in progress on this device. A volunteer who accepted it can resume it from the volunteer map.')+'</p>' : '';
   const note=(notice?'<p class="note" role="status">'+escapeHtml(notice)+'</p>':'')+
-    replayInfo+(profile && taskTimeLimit?'<p class="meta">Your map filter includes errands of '+taskTimeLimit+' minutes or less.</p>':'');
-  page('Plan my route home','Choose where you are and where you’re headed to find a favour along the way.',
+    replayInfo;
+  page('Find nearby requests',profile?'Choose your current location to see where help is needed.':'Choose your current location to preview sample requests. Volunteers can also see requests posted by residents.',
     '<div class="trip-back">'+btn(profile?'Back to volunteer map':'Back to home',profile?'volunteer':'landing','text-link')+'</div>'+note+'<div id="trip-panel"></div>');
-  renderTripPanel(app.querySelector('#trip-panel'),available,tripPrefs,prefs=>{tripPrefs=prefs;},r=>selectTripRequest(r.key));
+  renderTripPanel(app.querySelector('#trip-panel'),available,nearbyLocation,place=>{nearbyLocation=place;},r=>selectTripRequest(r.key));
 }
 function selectTripRequest(key) {
   tasks=loadTasks();
   const selected=tasks.find(r=>r.key===key && r.phase==='open');
   if(!selected){
     stage='trip';
-    tripView('Another neighbour has already taken this errand. Your other route matches are shown below.');
+    tripView('Another neighbour has already taken this errand. Other nearby requests are shown below.');
     return;
   }
   if(!profile){
@@ -426,7 +425,7 @@ function mapView() {
   display('Fernleaf Court map','<div class="estate-heading"><p class="estate-kicker">Volunteer view · '+escapeHtml(profile.name)+' · '+address(profile.block)+'</p><h1>Neighbourhood requests</h1>'+
     '<div class="map-scope" role="group" aria-label="Map area">'+scopeButton('street','My street<span class="scope-street-name"> · '+escapeHtml(street)+'</span>')+scopeButton('estate','Whole estate')+'</div>'+
     '<label class="task-time-filter"><span>Time available</span><select id="task-time-limit">'+timeOptions+'</select></label>'+
-    '<p class="sub" aria-live="polite">'+summary+'. '+mapHint+'</p>'+btn('Plan my route home','plan-trip','map-trip-link')+'</div>'+currentErrands()+
+    '<p class="sub" aria-live="polite">'+summary+'. '+mapHint+'</p>'+btn('Find nearby requests','plan-trip','map-trip-link')+'</div>'+currentErrands()+
     '<div class="estate-layout"><figure class="estate-map" aria-label="Map of Fernleaf Court"><img src="'+estateImage+'" alt=""><div class="map-pins">'+pins.join('')+'</div>'+westPath+estateLandmarks()+'</figure>'+
     '<div><section class="house-list" aria-label="The same blocks in list form"><h2>'+(scope==='street'?'On your street':'Around the estate')+'</h2>'+rows.join('')+'</section>'+personalActivity()+'</div></div>');
 }
@@ -607,7 +606,7 @@ function taskView() {
     const visit=errandPlaces[task.destination];
     const placeLink=visit?.details?'<button class="stop-place" '+placeControl(visit)+'>'+place+'</button>':place;
     const meeting=route?'<h3>Your two stops</h3><p>Pick up at '+route.pickup+'. Finish at '+place+' by '+due+'.</p>':'<h3>'+(task.destination?'Place to visit':'Meet the neighbour')+'</h3><p>'+placeLink+' · By '+due+'</p>';
-    const back=viewingTripTask?btn('Back to my route','plan-trip','alt'):btn('Back to block','house','alt');
+    const back=viewingTripTask?btn('Back to nearby requests','plan-trip','alt'):btn('Back to block','house','alt');
     routePage(task.title,'Check the time and the meeting place before offering to help.','<span class="state">Open request</span>'+times(task)+note+meeting+'<div class="actions">'+(mine(task)?'<span class="own-request">You posted this request.</span>':btn('Offer to help','accept'))+back+'</div>','preview',2);return;
   }
   if(stage==='to-pickup'){
@@ -853,7 +852,7 @@ document.querySelector('#reset-form').addEventListener('submit',event=>{
 });
 logoutButton.addEventListener('click',()=>{
   sessionStorage.removeItem(activeKey);
-  tripPrefs=null;pendingTripTask=null;viewingTripTask=false;
+  nearbyLocation='market-gate';pendingTripTask=null;viewingTripTask=false;
   task=null;block='A';scope='street';taskTimeLimit=0;profile=null;chosenRole='volunteer';nextStage('home');
 });
 window.addEventListener('storage',event=>{
