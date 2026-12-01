@@ -1,8 +1,8 @@
 const estateImage = 'estate.webp';
 const homes = {
-  A: 'Aisha', B: 'Ben', C: 'Priya', D: 'Ravi'
+  A: 'Aisha', B: 'Ben', C: 'Priya', D: 'Ravi', K: 'Block K resident'
 };
-const streets = {A:'Fernleaf Lane', B:'Fernleaf Lane', C:'Tembusu Walk', D:'Tembusu Walk'};
+const streets = {A:'Fernleaf Lane', B:'Fernleaf Lane', C:'Tembusu Walk', D:'Tembusu Walk', K:'Fernleaf Lane'};
 const seeds = [
   {key:'groceries', block:'A', title:'Pick up a few groceries', description:'Pick up a carton of milk, six eggs and a loaf of bread from the neighbourhood supermarket.', due:'7 pm', total:20, extra:5},
   {key:'books', block:'B', title:'Return two library books', description:'Collect two books from the Block B lobby, then drop them in the neighbourhood library return box.', due:'7:30 pm', total:28, extra:12},
@@ -64,8 +64,14 @@ let tasks = loadTasks();
 let chosenRole = profile?.role || 'volunteer';
 let scope = 'street';
 let taskTimeLimit = 0;
+let tripPrefs = null;
+let pendingTripTask = null;
+let viewingTripTask = false;
 let stage = profile ? (profile.role === 'volunteer' ? 'map' : 'request') : 'home';
-if(window.location?.search && new URLSearchParams(window.location.search).get('view')==='purpose')stage='purpose';
+const entryParams=new URLSearchParams(window.location.search);
+const entryView=entryParams.get('view');
+if(entryView==='purpose')stage='purpose';
+if(entryView==='trip' && profile?.role!=='request')stage='trip';
 let block = profile?.block || 'A';
 let task = null;
 
@@ -84,6 +90,7 @@ function showFreshDemo(id) {
   resetId=id;
   if(resetDialog.open)resetDialog.close();
   profile=null;task=null;block='A';scope='street';taskTimeLimit=0;chosenRole='volunteer';
+  tripPrefs=null;pendingTripTask=null;viewingTripTask=false;
   tasks=loadTasks();
   nextStage(stage==='purpose'?'purpose':'home');
 }
@@ -109,6 +116,13 @@ function startSession(p) {
   write(localStorage,lastPrefix+p.role,key);
   task = null; block = p.block; scope = 'street'; taskTimeLimit = 0;
   tasks = loadTasks();
+  if(pendingTripTask && p.role==='volunteer'){
+    const key=pendingTripTask;
+    pendingTripTask=null;
+    selectTripRequest(key);
+    return;
+  }
+  pendingTripTask=null;tripPrefs=null;viewingTripTask=false;
   enterRole(p.role);
 }
 const address = b => streets[b]+' · Block '+b;
@@ -258,6 +272,10 @@ function home() {
     </div>
     <figure class="role-art"><img src="volunteer-groceries.webp" alt="Two neighbours handing over a bag of groceries downstairs"></figure>
   </section>
+  <section class="trip-invite" aria-labelledby="trip-invite-title">
+    <div><h2 id="trip-invite-title">Already heading home?</h2><p>See which neighbour you could help along the way, and how much walking it would add.</p></div>
+    <a class="cta" id="trip-preview" href="?version=final&amp;view=trip">Plan my route home</a>
+  </section>
   <section class="home-explore" aria-labelledby="explore-title">
     <h2 id="explore-title">Around the neighbourhood</h2>
     <div class="explore-grid">
@@ -315,7 +333,7 @@ function login() {
 }
 function registration() {
   const roleOption = (id,label) => '<option value="'+id+'"'+(chosenRole===id?' selected':'')+'>'+label+'</option>';
-  const blocks = Object.keys(homes).map(b=>'<option value="'+b+'">'+address(b)+'</option>').join('');
+  const blocks = Object.keys(homes).map(b=>'<option value="'+b+'"'+(pendingTripTask && tripPrefs?.home===b.toLowerCase()?' selected':'')+'>'+address(b)+'</option>').join('');
   page('Create an account','Choose a volunteer or resident account and a home in the fictional Fernleaf Court estate.',
     '<form id="register-form" class="request-form card column" autocomplete="off">'+
     '<label class="field">Display name<input name="name" required maxlength="36" placeholder="e.g. Jamie"></label>'+
@@ -345,18 +363,51 @@ function currentErrands() {
 function fitsTimeLimit(r) {
   return open(r) && (!taskTimeLimit || r.total<=taskTimeLimit);
 }
+function tripView(notice='') {
+  tripPrefs ??= {start:'market-gate',stop:'market',home:entryParams.get('demo')==='milk'?'k':profile?.block.toLowerCase()||'k',preferStop:true,shopping:'Milk'};
+  const available=profile ? tasks.filter(r=>fitsTimeLimit(r) && !mine(r)) : tasks.filter(r=>seeds.some(seed=>seed.key===r.key));
+  const grocery=tasks.find(r=>r.key==='groceries');
+  const milkDemo=entryParams.get('demo')==='milk' && grocery && grocery.phase!=='open';
+  const replayInfo=milkDemo ? '<p class="note">'+(grocery.phase==='done'?
+    'This device has already completed Aisha’s grocery errand. To replay the sample, use Reset demo.':
+    'Aisha’s grocery errand is already in progress on this device. A volunteer who accepted it can resume it from the volunteer map.')+'</p>' : '';
+  const note=(notice?'<p class="note" role="status">'+escapeHtml(notice)+'</p>':'')+
+    replayInfo+(profile && taskTimeLimit?'<p class="meta">Your map filter includes errands of '+taskTimeLimit+' minutes or less.</p>':'');
+  page('Plan my route home','Choose where you are and where you’re headed to find a favour along the way.',
+    '<div class="trip-back">'+btn(profile?'Back to volunteer map':'Back to home',profile?'volunteer':'landing','text-link')+'</div>'+note+'<div id="trip-panel"></div>');
+  renderTripPanel(app.querySelector('#trip-panel'),available,tripPrefs,prefs=>{tripPrefs=prefs;},r=>selectTripRequest(r.key));
+}
+function selectTripRequest(key) {
+  tasks=loadTasks();
+  const selected=tasks.find(r=>r.key===key && r.phase==='open');
+  if(!selected){
+    stage='trip';
+    tripView('Another neighbour has already taken this errand. Your other route matches are shown below.');
+    return;
+  }
+  if(!profile){
+    pendingTripTask=key;
+    enterRole('volunteer');
+    return;
+  }
+  task=selected;block=task.block;viewingTripTask=true;
+  nextStage('details');
+}
 function mapView() {
   const street = streets[profile.block];
   const visibleBlocks = Object.keys(homes).filter(b=>scope==='estate'||streets[b]===street);
   const available = tasks.filter(r=>fitsTimeLimit(r)&&visibleBlocks.includes(r.block));
   const nHomes = new Set(available.map(r=>r.block+':'+(r.ownerId ? 'user:'+r.ownerId : 'seed'))).size;
   const rows = [], pins = [];
+  let westPath='';
   for (const b of visibleBlocks) {
     const requests = available.filter(r=>r.block===b);
     const hint = requests.length ? requests[0].title+(requests.length>1?' +'+(requests.length-1)+' more':'') : taskTimeLimit?'No requests within '+taskTimeLimit+' minutes':'No open requests';
     const requestCount = taskTimeLimit ? count(requests.length,'matching request','matching requests') : count(requests.length,'open request','open requests');
     const label = 'Block '+b+', '+streets[b]+', '+requestCount;
-    pins.push('<button type="button" data-action="home-'+b+'" class="house-pin home-'+b.toLowerCase()+(requests.length?'':' is-empty')+'" aria-label="'+label+'"><span class="pin-label">Block '+b+'</span><small class="pin-count">'+requests.length+(taskTimeLimit?' fit':' open')+'</small></button>');
+    const pin='<button type="button" data-action="home-'+b+'" class="house-pin home-'+b.toLowerCase()+(requests.length?'':' is-empty')+'" aria-label="'+label+'"><span class="pin-label">Block '+b+'</span><small class="pin-count">'+requests.length+(taskTimeLimit?' fit':' open')+'</small></button>';
+    if(b==='K')westPath='<div class="map-west-exit"><span>West path to Block K</span>'+pin+'</div>';
+    else pins.push(pin);
     rows.push('<button type="button" class="house-row'+(requests.length?'':' is-empty')+'" data-action="home-'+b+'"><span class="block-letter" aria-hidden="true">'+b+'</span><span class="house-text"><strong>Block '+b+' · '+streets[b]+'</strong><small>'+escapeHtml(hint)+'</small></span><span class="house-count" aria-label="'+requestCount+'">'+requests.length+'</span></button>');
   }
   const scopeButton = (id,label) => '<button type="button" data-action="scope-'+id+'" aria-pressed="'+(scope===id)+'"'+(id==='street'?' aria-label="My street · '+escapeHtml(street)+'"':'')+'>'+label+'</button>';
@@ -371,8 +422,8 @@ function mapView() {
   display('Fernleaf Court map','<div class="estate-heading"><p class="estate-kicker">Volunteer view · '+escapeHtml(profile.name)+' · '+address(profile.block)+'</p><h1>Neighbourhood requests</h1>'+
     '<div class="map-scope" role="group" aria-label="Map area">'+scopeButton('street','My street<span class="scope-street-name"> · '+escapeHtml(street)+'</span>')+scopeButton('estate','Whole estate')+'</div>'+
     '<label class="task-time-filter"><span>Time available</span><select id="task-time-limit">'+timeOptions+'</select></label>'+
-    '<p class="sub" aria-live="polite">'+summary+'. '+mapHint+'</p></div>'+currentErrands()+
-    '<div class="estate-layout"><figure class="estate-map" aria-label="Map of Fernleaf Court"><img src="'+estateImage+'" alt=""><div class="map-pins">'+pins.join('')+'</div>'+estateLandmarks()+'</figure>'+
+    '<p class="sub" aria-live="polite">'+summary+'. '+mapHint+'</p>'+btn('Plan my route home','plan-trip','map-trip-link')+'</div>'+currentErrands()+
+    '<div class="estate-layout"><figure class="estate-map" aria-label="Map of Fernleaf Court"><img src="'+estateImage+'" alt=""><div class="map-pins">'+pins.join('')+'</div>'+westPath+estateLandmarks()+'</figure>'+
     '<div><section class="house-list" aria-label="The same blocks in list form"><h2>'+(scope==='street'?'On your street':'Around the estate')+'</h2>'+rows.join('')+'</section>'+personalActivity()+'</div></div>');
 }
 function houseView() {
@@ -443,7 +494,14 @@ function progressSummary() {
   page(task.title,resident(task)+' · '+address(task.block),panel('<span class="state">'+escapeHtml(status(task))+'</span>'+(task.destination?'<p class="meta">Place to visit · '+requestPlace(task)+'</p>':'')+'<p>'+escapeHtml(task.description)+'</p>'+nextStep+'<div class="actions">'+
     (mine(task)?btn('Back to my requests','my-requests','alt'):btn('Back to block','house','alt'))+'</div>'));
 }
-function nextStage(s){stage=s;render();}
+function nextStage(s){
+  if(stage==='trip' && s!=='trip' && new URLSearchParams(location.search).get('view')==='trip'){
+    const url=new URL(location.href);
+    url.searchParams.delete('view');url.searchParams.delete('demo');
+    history.replaceState(null,'',url);
+  }
+  stage=s;render();
+}
 function savePhase(s){task.phase=s;persist();nextStage(canProgress(task)?s:'status');}
 function milkReply(message){
   if(/skip|leave .*out|without|no oat|don't have oat|oat milk is (also )?(sold out|unavailable)/i.test(message))
@@ -545,7 +603,8 @@ function taskView() {
     const visit=errandPlaces[task.destination];
     const placeLink=visit?.details?'<button class="stop-place" '+placeControl(visit)+'>'+place+'</button>':place;
     const meeting=route?'<h3>Your two stops</h3><p>Pick up at '+route.pickup+'. Finish at '+place+' by '+due+'.</p>':'<h3>'+(task.destination?'Place to visit':'Meet the neighbour')+'</h3><p>'+placeLink+' · By '+due+'</p>';
-    routePage(task.title,'Check the time and the meeting place before offering to help.','<span class="state">Open request</span>'+times(task)+note+meeting+'<div class="actions">'+(mine(task)?'<span class="own-request">You posted this request.</span>':btn('Offer to help','accept'))+btn('Back to block','house','alt')+'</div>','preview',2);return;
+    const back=viewingTripTask?btn('Back to my route','plan-trip','alt'):btn('Back to block','house','alt');
+    routePage(task.title,'Check the time and the meeting place before offering to help.','<span class="state">Open request</span>'+times(task)+note+meeting+'<div class="actions">'+(mine(task)?'<span class="own-request">You posted this request.</span>':btn('Offer to help','accept'))+back+'</div>','preview',2);return;
   }
   if(stage==='to-pickup'){
     leg('Go to the pickup point',route.pickup,'<p>'+route.walkToPickup+'</p>',btn(route.arrivePickup,'arrive-pickup')+giveUp,'pickup');return;
@@ -582,6 +641,7 @@ function taskView() {
 function render(){
   switch(stage){
     case 'home': home();return;
+    case 'trip': tripView();return;
     case 'purpose': purpose();return;
     case 'register': registration();return;
     case 'login': login();return;
@@ -601,8 +661,15 @@ app.addEventListener('click',event=>{
   if(syncReset())return;
   const action=event.target.closest('[data-action]')?.dataset.action;
   if(!action)return;
+  if(action==='plan-trip' && profile?.role!=='request'){
+    pendingTripTask=null;viewingTripTask=false;task=null;
+    nextStage('trip');return;
+  }
   if(!profile){
-    if(action==='landing')nextStage('home');
+    if(action==='landing'){
+      if(pendingTripTask){pendingTripTask=null;nextStage('trip');}
+      else nextStage('home');
+    }
     if(action==='volunteer'||action==='request')enterRole(action);
     if(action==='login')nextStage('login');
     if(action==='register')nextStage('register');
@@ -620,6 +687,7 @@ app.addEventListener('click',event=>{
   if(action.startsWith('home-')){const id=action.slice(5);if(Object.hasOwn(homes,id)){block=id;nextStage('house');}return;}
   if(action==='house'){nextStage('house');return;}
   if(action.startsWith('view-')){
+    viewingTripTask=false;
     const selected=tasks.find(r=>r.key===action.slice(5));
     if(selected && (profile.role==='volunteer'||mine(selected))){
       task=selected;block=task.block;
@@ -632,6 +700,7 @@ app.addEventListener('click',event=>{
   switch(action){
     case 'accept':
       if(task.phase!=='open'||mine(task))return;
+      viewingTripTask=false;
       task.acceptedAt=Date.now();
       task.runnerId=accountId(profile.role,profile.name);task.originalHelper=profile.name;task.helper=profile.name;
       savePhase(routes[task.key]?'to-pickup':'doing');break;
@@ -780,11 +849,13 @@ document.querySelector('#reset-form').addEventListener('submit',event=>{
 });
 logoutButton.addEventListener('click',()=>{
   sessionStorage.removeItem(activeKey);
+  tripPrefs=null;pendingTripTask=null;viewingTripTask=false;
   task=null;block='A';scope='street';taskTimeLimit=0;profile=null;chosenRole='volunteer';nextStage('home');
 });
 window.addEventListener('storage',event=>{
   if(syncReset() || !event.key?.startsWith(taskPrefix) || event.newValue===null)return;
   tasks=loadTasks();
+  if(stage==='trip'){tripView();return;}
   if(!profile || ['home','register','login','request'].includes(stage))return;
   if(task)task=tasks.find(r=>r.key===task.key) || null;
   if(task && !['map','house','my-requests','posted'].includes(stage))stage=!canProgress(task)||(profile.role==='request'&&!['dropped','done'].includes(task.phase))?'status':task.phase==='open'?'details':task.phase;

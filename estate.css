@@ -120,7 +120,7 @@ body:not([data-page="home"]) #guide-menu { display: none; }
   color: var(--ink);
   box-shadow: 0 16px 40px rgb(18 52 37 / 20%);
 }
-#guide-dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }
+#guide-dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
 #guide-dialog::backdrop { background: rgb(23 47 40 / 32%); }
 .guide-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px 5px; }
 .guide-heading h2 { color: var(--estate-forest); font: 500 clamp(1.45rem,3vw,1.85rem)/1.15 Georgia,serif; }
@@ -130,6 +130,13 @@ body:not([data-page="home"]) #guide-menu { display: none; }
 .guide-topics .explore-card summary { grid-template-columns: minmax(0,1fr) auto; padding: 10px 14px; }
 .guide-topics :is(.explore-thumb,.explore-dateline) { display: none; }
 .guide-topics .explore-label { font-size: 1.2rem; }
+.guide-trip-link { padding: 12px 18px; border-top: 1px solid var(--line); color: var(--green); font-weight: 700; }
+.trip-invite { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; margin-top: 22px; padding: 20px 24px; border-radius: 16px; background: #e2eee5; }
+.trip-invite h2 { font-size: 1.42rem; color: var(--estate-forest); }
+.trip-invite p { margin-top: 4px; }
+.trip-invite .cta { display: inline-flex; align-items: center; text-decoration: none; }
+.trip-back { margin-bottom: 12px; }
+.map-trip-link { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 6px 0; background: none; color: #fff3b6; border: none; text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
 @media (max-width: 430px) {
   body[data-page="home"] .bar { flex-wrap: wrap; padding-block: 6px; }
   body[data-page="home"] .header-actions { margin-left: auto; }
@@ -408,6 +415,8 @@ button[hidden] {
 .home-b { --x: 81%; --y: 23.5%; --w: 30%; --h: 41%; }
 .home-c { --x: 19.5%; --y: 69%; --w: 31%; --h: 46%; }
 .home-d { --x: 80%; --y: 70%; --w: 34%; --h: 46%; }
+.map-west-exit { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 3px 14px; color: var(--estate-forest); background: #edf3e7; }
+.home-k { position: static; width: auto; height: auto; min-height: 44px; transform: none; flex-wrap: nowrap; gap: 3px; }
 
 .house-pin .pin-label {
   display: inline-block;

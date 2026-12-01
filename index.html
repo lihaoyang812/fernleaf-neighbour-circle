@@ -10,8 +10,9 @@
 *{box-sizing:border-box}body{margin:0}header{background:#fffdf7;border-bottom:1px solid var(--line)}.bar,main{max-width:980px;margin:auto;padding:0 28px}.bar{height:68px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:1.2rem}.mark{width:34px;height:34px;border-radius:10px;background:var(--yellow);display:grid;place-items:center;color:#263d30;font-size:1.4rem}.bar button,.back{background:none;color:var(--green);border:0;padding:10px 4px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 main{padding-top:34px;padding-bottom:42px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,4vw,3.3rem);line-height:1.08;letter-spacing:-.045em;margin:8px 0 12px}h2{font-size:1.5rem;line-height:1.18;letter-spacing:-.025em}h3{font-size:1.05rem;margin:16px 0 8px}.sub,.meta,small{color:var(--muted)}.sub{line-height:1.5;margin-bottom:22px}.meta{font-size:.91rem;line-height:1.45}.context{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 22px}.chip{background:#e4ebe5;color:#284c40;border-radius:20px;padding:6px 11px;font-size:.88rem;font-weight:650}.deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 2px 0 #192c1f0a}.deck .card{display:flex;flex-direction:column}.card .meta{margin:7px 0 12px}.times{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px}.time{padding:13px;background:#f1f4ef;border-radius:9px}.time.extra{background:#fff2c6}.time span,.time strong{display:block}.time span{font-size:.88rem;margin-bottom:6px}.time strong{font-size:1.5rem}.deadline{margin:0 0 18px;color:var(--muted)}button{font:inherit;cursor:pointer}.cta,.alt{border:1px solid transparent;border-radius:9px;padding:12px 17px;min-height:46px;font-weight:680}.cta{background:var(--green);color:white}.cta:hover{background:#133e33}.alt{background:white;color:var(--ink);border-color:#9ea99f}.alt:hover{background:#f1f4ef}.deck button{margin-top:auto}.column{max-width:650px}.stack{display:grid;gap:12px}.rows{list-style:none;margin:4px 0 18px;padding:0}.rows li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.note{background:#fff4d7;border-left:4px solid #d7a923;border-radius:4px;padding:12px 14px;line-height:1.45;margin:16px 0}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.steps{display:flex;gap:6px;margin:14px 0 9px}.steps i{width:26px;height:4px;border-radius:4px;background:#d6ddd6}.steps .lit{background:var(--green)}.state{display:inline-block;margin:3px 0 14px;font-size:.88rem;color:#204e40;background:#e2eee7;border-radius:30px;padding:5px 11px;font-weight:700}.success{font-size:2rem;background:#e2eee7;border-radius:50%;width:54px;height:54px;display:grid;place-items:center;color:var(--green);margin:0 0 18px}p{line-height:1.5}button:focus-visible,a:focus-visible{outline:3px solid #916000;outline-offset:2px}h1:focus{outline:none}footer{margin-top:32px;border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font-size:.85rem}@media(max-width:640px){.deck{grid-template-columns:1fr}.bar,main{padding-left:18px;padding-right:18px}main{padding-top:20px}.card{padding:18px}.bar{height:58px}.actions>button{flex:1}.times{gap:8px}.sub{margin-bottom:14px}}
 </style>
-<link rel="stylesheet" href="estate.css?v=time-filter">
+<link rel="stylesheet" href="estate.css?v=trip">
 <link rel="stylesheet" href="route-map.css">
+<link rel="stylesheet" href="trip-panel.css">
 </head>
 <body>
 <header><div class="bar">
@@ -33,6 +34,7 @@ main{padding-top:34px;padding-bottom:42px}h1,h2,h3,p{margin:0}h1{font-size:clamp
     <form method="dialog"><button class="alt" autofocus>Close</button></form>
   </div>
   <div class="guide-topics"></div>
+  <a class="guide-trip-link" href="?version=final&amp;view=trip">Plan my route home</a>
 </dialog>
 <dialog id="place-dialog" aria-labelledby="place-title">
   <div class="place-heading">
@@ -51,5 +53,7 @@ main{padding-top:34px;padding-bottom:42px}h1,h2,h3,p{margin:0}h1{font-size:clamp
   </form>
 </dialog>
 <script src="route-map.js"></script>
-<script src="estate.js?v=time-filter"></script>
+<script src="trip-planner.js"></script>
+<script src="trip-panel.js"></script>
+<script src="estate.js?v=trip"></script>
 </body></html>
