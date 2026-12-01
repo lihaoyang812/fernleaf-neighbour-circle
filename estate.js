@@ -714,6 +714,18 @@ app.addEventListener('submit',event=>{
   task=newRequest({key:'request-'+crypto.randomUUID(),block:b,destination,postedBy:profile.name,ownerId:accountId(profile.role,profile.name),title:data.get('title').trim(),description:data.get('description').trim(),total:Number(data.get('minutes')),extra:null,due});
   tasks.push(task);block=b;persist();nextStage('posted');
 });
+document.querySelector('#guide-menu')?.addEventListener('click',()=>{
+  const dialog=document.querySelector('#guide-dialog');
+  const topics=dialog.querySelector('.guide-topics');
+  topics.replaceChildren();
+  for(const card of app.querySelectorAll('.home-explore .explore-card')){
+    const topic=card.cloneNode(true);
+    topic.open=false;
+    topic.setAttribute('name','guide-topic');
+    topics.append(topic);
+  }
+  dialog.showModal();
+});
 createButton.addEventListener('click',()=>{if(!syncReset() && !profile)nextStage('register');});
 document.querySelector('#reset-demo').addEventListener('click',()=>{
   if(syncReset())return;
