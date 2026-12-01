@@ -15,7 +15,9 @@ body {
 }
 
 header { background: #fbfcf9; }
-.brand { color: #193e31; letter-spacing: -.035em; }
+.brand { min-height: 44px; border-radius: 8px; color: #193e31; letter-spacing: -.035em; text-decoration: none; }
+.brand:hover { text-decoration: underline; text-underline-offset: .2em; }
+body[data-account-role="request"] :is(.trip-invite,.guide-trip-link) { display: none; }
 .mark { background: #234d3c; color: #ffe599; box-shadow: inset 0 1px 0 #537661; }
 .header-actions :is(#create-account,#logout) {
   padding-inline: 14px;

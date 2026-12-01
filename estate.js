@@ -70,7 +70,7 @@ let viewingTripTask = false;
 let stage = profile ? (profile.role === 'volunteer' ? 'map' : 'request') : 'home';
 const entryParams=new URLSearchParams(window.location.search);
 const entryView=entryParams.get('view');
-if(entryView==='purpose')stage='purpose';
+if(entryView==='home' || entryView==='purpose')stage=entryView;
 if(entryView==='trip' && profile?.role!=='request')stage='trip';
 let block = profile?.block || 'A';
 let task = null;
@@ -247,6 +247,7 @@ function completedTiming(r) {
 function display(title, html) {
   app.dataset.page = stage;
   document.body.dataset.page = stage;
+  document.body.dataset.accountRole = profile?.role || '';
   createButton.hidden = Boolean(profile) || stage === 'register';
   logoutButton.hidden = !profile;
   app.innerHTML = html;
@@ -261,13 +262,16 @@ function page(title,intro,content,step) {
 }
 function home() {
   const title = 'Fernleaf Court Neighbour Circle';
+  const volunteer=profile?.role==='volunteer';
+  const requester=profile?.role==='request';
+  const hasRequests=requester && tasks.some(mine);
   display(title, `<section class="role-home">
     <div class="role-copy"><p class="estate-kicker">Neighbourhood volunteering</p>
       <h1>${title}</h1>
       <p class="sub">What could you do for a neighbour on your next trip out? Find a small task nearby, or let someone know what you need.</p>
       <div class="role-options">
-        <button class="role-choice volunteer" data-action="volunteer"><span class="choice-symbol" aria-hidden="true">♡</span><span><strong>I want to volunteer</strong><small>Log in to find a nearby request</small></span></button>
-        <button class="role-choice requester" data-action="request"><span class="choice-symbol" aria-hidden="true">+</span><span><strong>I need help</strong><small>Log in to ask a neighbour</small></span></button>
+        <button class="role-choice volunteer" data-action="volunteer" ${requester?'hidden':''}><span class="choice-symbol" aria-hidden="true">♡</span><span><strong>${volunteer?'Back to volunteer map':'I want to volunteer'}</strong><small>${volunteer?'Find a nearby request or resume your errand':'Log in to find a nearby request'}</small></span></button>
+        <button class="role-choice requester" data-action="${hasRequests?'my-requests':'request'}" ${volunteer?'hidden':''}><span class="choice-symbol" aria-hidden="true">+</span><span><strong>${hasRequests?'My requests':'I need help'}</strong><small>${hasRequests?'See updates on help you’ve requested':requester?'Post a request for a neighbour':'Log in to ask a neighbour'}</small></span></button>
       </div>
     </div>
     <figure class="role-art"><img src="volunteer-groceries.webp" alt="Two neighbours handing over a bag of groceries downstairs"></figure>
@@ -320,7 +324,7 @@ function purpose() {
     '<h2>Make volunteering fit an ordinary day</h2><p>Seeing the task, meeting point and estimated time helps a volunteer decide whether an errand fits their plans. Someone already walking to the library might have time to return a neighbour’s books on the same trip.</p>'+
     '<h2>Make it easier to rely on each other</h2><p>A public meeting point gives both neighbours a place to look for each other. If a volunteer’s plans change, another neighbour can take over. The resident confirms when the help arrives.</p>'+
     '<h2>Start in the block</h2><p>We propose putting a QR code on the noticeboard downstairs. A resident could scan it on the way out, see nearby requests and pick up something for a neighbour on the same trip.</p>'+
-    '<a class="purpose-link" href="?version=final">Back to Neighbour Help</a></article>');
+    '<a class="purpose-link" href="?version=final&amp;view=home">Back to Neighbour Help</a></article>');
 }
 function login() {
   const previous = readAccount(read(localStorage,lastPrefix+chosenRole));
@@ -495,7 +499,7 @@ function progressSummary() {
     (mine(task)?btn('Back to my requests','my-requests','alt'):btn('Back to block','house','alt'))+'</div>'));
 }
 function nextStage(s){
-  if(stage==='trip' && s!=='trip' && new URLSearchParams(location.search).get('view')==='trip'){
+  if((stage==='trip' || stage==='home') && s!==stage && new URLSearchParams(location.search).get('view')===stage){
     const url=new URL(location.href);
     url.searchParams.delete('view');url.searchParams.delete('demo');
     history.replaceState(null,'',url);
