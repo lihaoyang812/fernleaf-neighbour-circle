@@ -349,6 +349,28 @@ button[hidden] {
   color: #e0eadf;
 }
 .estate-heading .map-scope { margin: 0; justify-self: start; }
+.task-time-filter {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0;
+  color: #fffef7;
+  font-weight: 650;
+}
+.task-time-filter select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--estate-edge);
+  border-radius: 9px;
+  color: var(--estate-forest);
+  background-color: var(--estate-paper);
+  font: inherit;
+  cursor: pointer;
+}
+.task-time-filter select:focus-visible { outline: 3px solid #ffcf53; outline-offset: 3px; }
 .estate-map { box-shadow: 0 5px 18px rgb(20 53 40 / 8%); }
 
 .estate-layout {

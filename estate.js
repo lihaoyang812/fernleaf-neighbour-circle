@@ -63,6 +63,7 @@ let profile = readAccount(read(sessionStorage,activeKey));
 let tasks = loadTasks();
 let chosenRole = profile?.role || 'volunteer';
 let scope = 'street';
+let taskTimeLimit = 0;
 let stage = profile ? (profile.role === 'volunteer' ? 'map' : 'request') : 'home';
 if(window.location?.search && new URLSearchParams(window.location.search).get('view')==='purpose')stage='purpose';
 let block = profile?.block || 'A';
@@ -82,7 +83,7 @@ function showFreshDemo(id) {
   clearTabSession(id);
   resetId=id;
   if(resetDialog.open)resetDialog.close();
-  profile=null;task=null;block='A';scope='street';chosenRole='volunteer';
+  profile=null;task=null;block='A';scope='street';taskTimeLimit=0;chosenRole='volunteer';
   tasks=loadTasks();
   nextStage(stage==='purpose'?'purpose':'home');
 }
@@ -106,7 +107,7 @@ function startSession(p) {
   const key = accountId(p.role,p.name);
   write(sessionStorage,activeKey,key);
   write(localStorage,lastPrefix+p.role,key);
-  task = null; block = p.block; scope = 'street';
+  task = null; block = p.block; scope = 'street'; taskTimeLimit = 0;
   tasks = loadTasks();
   enterRole(p.role);
 }
@@ -270,7 +271,7 @@ function home() {
       <details class="explore-card">
         <summary><img class="explore-thumb" src="volunteer-courtyard.webp" width="90" height="90" alt="" loading="lazy"><span class="explore-label">Will it fit my day?</span><span class="explore-toggle" aria-hidden="true"></span></summary>
         <div class="explore-body">
-          <p>Check the pickup point, handover spot and due time before offering. A grocery errand might take 20 minutes from start to finish, but add only 5 minutes if you’re already going to the shop.</p>
+          <p>Choose your available time on the volunteer map to see errands that fit from start to finish. A grocery errand might take 20 minutes in total, but add only 5 minutes if you’re already going to the shop.</p>
           <p>After the handover, compare the estimate with how long your favour actually took.</p>
         </div>
       </details>
@@ -341,32 +342,54 @@ function currentErrands() {
   });
   return '<section class="house-list" aria-label="Your current errands"><h2>Your current errands</h2>'+rows.join('')+'</section>';
 }
+function fitsTimeLimit(r) {
+  return open(r) && (!taskTimeLimit || r.total<=taskTimeLimit);
+}
 function mapView() {
   const street = streets[profile.block];
   const visibleBlocks = Object.keys(homes).filter(b=>scope==='estate'||streets[b]===street);
-  const available = tasks.filter(r=>open(r)&&visibleBlocks.includes(r.block));
+  const available = tasks.filter(r=>fitsTimeLimit(r)&&visibleBlocks.includes(r.block));
   const nHomes = new Set(available.map(r=>r.block+':'+(r.ownerId ? 'user:'+r.ownerId : 'seed'))).size;
   const rows = [], pins = [];
   for (const b of visibleBlocks) {
     const requests = available.filter(r=>r.block===b);
-    const hint = requests.length ? requests[0].title+(requests.length>1?' +'+(requests.length-1)+' more':'') : 'No open requests';
-    const label = 'Block '+b+', '+streets[b]+', '+count(requests.length,'open request','open requests');
-    pins.push('<button type="button" data-action="home-'+b+'" class="house-pin home-'+b.toLowerCase()+(requests.length?'':' is-empty')+'" aria-label="'+label+'"><span class="pin-label">Block '+b+'</span><small class="pin-count">'+requests.length+' open</small></button>');
-    rows.push('<button type="button" class="house-row'+(requests.length?'':' is-empty')+'" data-action="home-'+b+'"><span class="block-letter" aria-hidden="true">'+b+'</span><span class="house-text"><strong>Block '+b+' · '+streets[b]+'</strong><small>'+escapeHtml(hint)+'</small></span><span class="house-count" aria-label="'+count(requests.length,'open request','open requests')+'">'+requests.length+'</span></button>');
+    const hint = requests.length ? requests[0].title+(requests.length>1?' +'+(requests.length-1)+' more':'') : taskTimeLimit?'No requests within '+taskTimeLimit+' minutes':'No open requests';
+    const requestCount = taskTimeLimit ? count(requests.length,'matching request','matching requests') : count(requests.length,'open request','open requests');
+    const label = 'Block '+b+', '+streets[b]+', '+requestCount;
+    pins.push('<button type="button" data-action="home-'+b+'" class="house-pin home-'+b.toLowerCase()+(requests.length?'':' is-empty')+'" aria-label="'+label+'"><span class="pin-label">Block '+b+'</span><small class="pin-count">'+requests.length+(taskTimeLimit?' fit':' open')+'</small></button>');
+    rows.push('<button type="button" class="house-row'+(requests.length?'':' is-empty')+'" data-action="home-'+b+'"><span class="block-letter" aria-hidden="true">'+b+'</span><span class="house-text"><strong>Block '+b+' · '+streets[b]+'</strong><small>'+escapeHtml(hint)+'</small></span><span class="house-count" aria-label="'+requestCount+'">'+requests.length+'</span></button>');
   }
   const scopeButton = (id,label) => '<button type="button" data-action="scope-'+id+'" aria-pressed="'+(scope===id)+'"'+(id==='street'?' aria-label="My street · '+escapeHtml(street)+'"':'')+'>'+label+'</button>';
+  const timeOptions = [0,10,20,30].map(minutes=>'<option value="'+(minutes||'')+'"'+(minutes===taskTimeLimit?' selected':'')+'>'+(minutes?minutes+' minutes or less':'Any duration')+'</option>').join('');
+  const mapHint = taskTimeLimit && !available.length
+    ? 'Try a longer duration'+(scope==='street'?' or choose Whole estate':'')+'.'
+    : 'Select a block to see the requests.';
+  const area = scope==='street'?'on '+street:'in Fernleaf Court';
+  const summary = taskTimeLimit
+    ? '<strong>'+count(available.length,'matching request','matching requests')+'</strong> '+area+' taking '+taskTimeLimit+' minutes or less in total'
+    : '<strong>'+count(nHomes,'household','households')+'</strong> '+(nHomes===1?'needs':'need')+' help · '+count(available.length,'open request','open requests')+' '+area;
   display('Fernleaf Court map','<div class="estate-heading"><p class="estate-kicker">Volunteer view · '+escapeHtml(profile.name)+' · '+address(profile.block)+'</p><h1>Neighbourhood requests</h1>'+
     '<div class="map-scope" role="group" aria-label="Map area">'+scopeButton('street','My street<span class="scope-street-name"> · '+escapeHtml(street)+'</span>')+scopeButton('estate','Whole estate')+'</div>'+
-    '<p class="sub" aria-live="polite"><strong>'+count(nHomes,'household','households')+'</strong> '+(nHomes === 1?'needs':'need')+' help · '+count(available.length,'open request','open requests')+' '+(scope==='street'?'on '+street:'in Fernleaf Court')+'. Select a block to see the requests.</p></div>'+currentErrands()+
+    '<label class="task-time-filter"><span>Time available</span><select id="task-time-limit">'+timeOptions+'</select></label>'+
+    '<p class="sub" aria-live="polite">'+summary+'. '+mapHint+'</p></div>'+currentErrands()+
     '<div class="estate-layout"><figure class="estate-map" aria-label="Map of Fernleaf Court"><img src="'+estateImage+'" alt=""><div class="map-pins">'+pins.join('')+'</div>'+estateLandmarks()+'</figure>'+
     '<div><section class="house-list" aria-label="The same blocks in list form"><h2>'+(scope==='street'?'On your street':'Around the estate')+'</h2>'+rows.join('')+'</section>'+personalActivity()+'</div></div>');
 }
 function houseView() {
-  const rows = tasks.filter(r=>r.block===block).map(r=>'<article class="card request-card"><span class="state">'+escapeHtml(status(r))+'</span><p class="meta">Requested by '+escapeHtml(resident(r))+'</p><h2>'+escapeHtml(r.title)+'</h2><p>'+escapeHtml(r.description)+'</p>'+
+  const rows = tasks.filter(r=>r.block===block && (!taskTimeLimit || fitsTimeLimit(r))).map(r=>'<article class="card request-card"><span class="state">'+escapeHtml(status(r))+'</span><p class="meta">Requested by '+escapeHtml(resident(r))+'</p><h2>'+escapeHtml(r.title)+'</h2><p>'+escapeHtml(r.description)+'</p>'+
     '<p class="meta">'+r.total+' min · By '+escapeHtml(r.due)+' · '+(r.destination?'Visit: '+requestPlace(r):lobby(r))+'</p>'+btn(r.phase==='open'?'View task':r.phase==='done'?'View result':'View progress','view-'+r.key)+'</article>').join('');
+  const empty = taskTimeLimit
+    ? '<h2>No requests fit your time</h2><p class="meta">No open errand at this block takes '+taskTimeLimit+' minutes or less. Go back to the map to change your time or choose another block.</p>'
+    : '<h2>No requests yet</h2><p class="meta">There are no requests at this block. Choose another block to find an open request.</p>';
   page('Block '+block+' requests',streets[block]+' · Fernleaf Court',
-    '<div class="deck">'+(rows||'<section class="card"><h2>No requests yet</h2><p class="meta">There are no requests at this block. Choose another block to find an open request.</p></section>')+'</div><div class="actions">'+btn('Back to map','volunteer','alt')+'</div>');
+    '<div class="deck">'+(rows||'<section class="card">'+empty+'</section>')+'</div><div class="actions">'+btn('Back to map','volunteer','alt')+'</div>');
 }
+app.addEventListener('change',event=>{
+  if(event.target.id!=='task-time-limit' || syncReset())return;
+  taskTimeLimit=Number(event.target.value);
+  mapView();
+  app.querySelector('#task-time-limit').focus({preventScroll:true});
+});
 
 // The pins and the list are two controls for the same block.
 function highlightBlock(control,enabled) {
@@ -757,7 +780,7 @@ document.querySelector('#reset-form').addEventListener('submit',event=>{
 });
 logoutButton.addEventListener('click',()=>{
   sessionStorage.removeItem(activeKey);
-  task=null;block='A';scope='street';profile=null;chosenRole='volunteer';nextStage('home');
+  task=null;block='A';scope='street';taskTimeLimit=0;profile=null;chosenRole='volunteer';nextStage('home');
 });
 window.addEventListener('storage',event=>{
   if(syncReset() || !event.key?.startsWith(taskPrefix) || event.newValue===null)return;
