@@ -257,26 +257,42 @@ function home() {
     </div>
     <figure class="role-art"><img src="volunteer-groceries.webp" alt="Two neighbours handing over a bag of groceries downstairs"></figure>
   </section>
-  <section class="home-intro" aria-labelledby="home-intro-title">
-    <div><h2 id="home-intro-title">What can I help with?</h2>
-      <p>Pick up a few groceries, collect or return library books, or carry chairs for a neighbourhood gathering. Residents write their own requests, so the next favour might be something different.</p>
-      <a class="purpose-link" href="?version=final&amp;view=purpose">Why we built Neighbour Help</a>
+  <section class="home-explore" aria-labelledby="explore-title">
+    <h2 id="explore-title">Around the neighbourhood</h2>
+    <div class="explore-grid">
+      <details class="explore-card">
+        <summary><img class="explore-thumb" src="volunteer-books.webp" width="90" height="90" alt="" loading="lazy"><span class="explore-label">What can I help with?</span><span class="explore-toggle" aria-hidden="true"></span></summary>
+        <div class="explore-body">
+          <p>If you’re heading to the library, you could return a neighbour’s books on the same trip. Someone else might need help carrying chairs downstairs or picking up a few groceries. Residents describe what they need, and you choose a favour that fits.</p>
+          <a href="?version=final&amp;view=purpose">Why we built Neighbour Help</a>
+        </div>
+      </details>
+      <details class="explore-card">
+        <summary><img class="explore-thumb" src="volunteer-courtyard.webp" width="90" height="90" alt="" loading="lazy"><span class="explore-label">Will it fit my day?</span><span class="explore-toggle" aria-hidden="true"></span></summary>
+        <div class="explore-body">
+          <p>Check the pickup point, handover spot and due time before offering. A grocery errand might take 20 minutes from start to finish, but add only 5 minutes if you’re already going to the shop.</p>
+          <p>After the handover, compare the estimate with how long your favour actually took.</p>
+        </div>
+      </details>
+      <details class="explore-card">
+        <summary><img class="explore-thumb" src="market-interior.webp" width="90" height="90" alt="" loading="lazy"><span class="explore-label">What if the milk is sold out?</span><span class="explore-toggle" aria-hidden="true"></span></summary>
+        <div class="explore-body">
+          <p>Open the chat on the grocery task and ask the resident, “The regular milk is sold out. Would you like oat milk, or should I skip it?” Wait for their reply before buying a replacement.</p>
+        </div>
+      </details>
+      <details class="explore-card">
+        <summary><span class="explore-dateline" aria-hidden="true"><small>NOV</small><strong>26</strong></span><span class="explore-label">Good deeds in Singapore</span><span class="explore-toggle" aria-hidden="true"></span></summary>
+        <div class="explore-body">
+          <h3>Stocking a community shop in Jurong Central</h3>
+          <p>On 26 November 2026, Food from the Heart asked for rice, cooking oil and other staples for its new shop. Its goal was to collect 5,000 items for over 500 households.</p>
+          <a href="https://www.foodfromtheheart.sg/about/highlights/new-community-shop-jurong-central">Read the Jurong Central appeal</a>
+          <h3>One hour on a bread run in Ang Mo Kio</h3>
+          <p>On 29 September 2026, the charity profiled Wallace Toh. One evening a week, he spends about an hour collecting surplus bread from local bakeries and delivering it to welfare homes or collection points.</p>
+          <a href="https://www.foodfromtheheart.sg/about/highlights/small-acts-can-make-a-big-difference">Read Wallace’s story at Food from the Heart</a>
+        </div>
+      </details>
     </div>
-    <div class="errand-photos">
-      <img loading="lazy" src="volunteer-books.webp" width="900" height="600" alt="A volunteer sliding a book into a library return box">
-      <img loading="lazy" src="volunteer-courtyard.webp" width="900" height="600" alt="Two neighbours setting out a folding chair in a shared courtyard">
-    </div>
-  </section>
-  <div class="home-guide">
-    <section aria-labelledby="home-time-title"><h2 id="home-time-title">Will it fit my day?</h2>
-      <p>Before you volunteer, check what needs doing, where to go and when it’s due. Each request shows an estimated time. When an errand fits an existing trip, you may also see how many minutes it adds.</p>
-      <p class="trip-example">A 20-minute grocery trip might include 5 extra minutes to drop off a bag. Once the task is complete, you can compare the estimate with the time from your offer to the handover.</p>
-    </section>
-    <section aria-labelledby="home-chat-title"><h2 id="home-chat-title">What if something changes?</h2>
-      <p>In the grocery demo, you can message the resident from the shop. If the milk is sold out, ask what they’d prefer before choosing a substitute or leaving it off the list.</p>
-      <p class="chat-example">“They’re out of regular milk. Would oat milk work for you?”</p>
-    </section>
-  </div>`);
+  </section>`);
 }
 function purpose() {
   display('Why we built Neighbour Help','<article class="purpose-story"><h1>Why we built Neighbour Help</h1>'+
